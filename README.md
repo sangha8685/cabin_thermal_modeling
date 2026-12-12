@@ -2,7 +2,7 @@
 
 MATLAB `idNeuralStateSpace` 기반 차량 실내 온도 동특성 모델링 및 MPC용 상태 함수(`stateFcn.m`) 생성 프로젝트입니다.
 
-> **참고:** 원본 시뮬레이션 데이터(`.csv`, `.mat`, 모델 파일)는 용량 및 보안상 저장소에서 제외되었으며, 코드와 검증 결과 그래프만 포함합니다.
+> **참고:** 원본 시뮬레이션 데이터(`.csv`, `.mat`, 모델 파일)는 제외되었으며, 코드와 검증 결과 그래프만 포함합니다.
 
 ---
 
@@ -84,12 +84,4 @@ cabin-thermal-nss-mpc/
 * **네트워크:** 잔차 구조 $x_{k+1} = x_k + s \cdot \tanh(\text{MLP}(x_k, u_k))$
   * 은닉층: `FC(128) → Swish → FC(128) → Swish → FC(1) → tanh → scalingLayer`
   * Saturation Scale($s$): 학습 데이터 10초 최대 $|\Delta x_{\text{norm}}|$ 기준 10% 여유 자동 산출
-* **학습 옵션:** `adam`, `MaxEpochs = 800`, `WindowSize = 100`(1,000초), `NumWindowFraction = 0.25`, `Lambda = 1e-5`, `LearnRate = 0.002` (250에폭마다 `0.5`배 감소)
-
----
-
-## 주의사항 및 향후 계획
-
-* `stateFcn.m`은 **정규화된 공간**에서 동작하므로 MPC 입력 시 `Outdoor`와 초기 상태 `x0`는 저장된 `norm_stats`로 Z-score 변환해 전달해야 합니다.
-* `s02_train_nss.m`은 `U_val(1)`을 학습 중 검증 모니터링에 사용하므로, 완전 독립 평가 시 `2:end` 기준 평균 RMSE도 함께 확인합니다.
-* **향후 계획:** MPC 제어기(`s03_run_mpc.m`) 구현 및 외기 조건별 추종 성능 비교 추가 예정
+* **학습 옵션:** `adam`, `MaxEpochs = 800`, `WindowSize = 100`(1,000초), `NumWindowFraction = 0.25`, `Lambda = 1e-5`, `LearnRate = 0.002`
