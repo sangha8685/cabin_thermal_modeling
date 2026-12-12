@@ -1,4 +1,4 @@
-# cabin-thermal-nss-mpc
+# Cabin-Thermal-NSS-MPC
 
 MATLAB `idNeuralStateSpace` 기반 차량 실내 온도 동특성 모델링 및 MPC용 상태 함수(`stateFcn.m`) 생성 프로젝트입니다.
 
