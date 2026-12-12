@@ -49,7 +49,7 @@ cabin-thermal-nss-mpc/
 
 ## 요구 환경
 
-* **MATLAB:** '26.2.0.3476561 (R2026b) Update 3
+* **MATLAB:** 26.2.0.3476561 (R2026b) Update 3
 * **필수 툴박스:**
   * System Identification Toolbox (`idNeuralStateSpace`, `nlssest`, `iddata`, `compare`)
   * Deep Learning Toolbox (`dlnetwork`, `layerGraph`, `swishLayer`)
