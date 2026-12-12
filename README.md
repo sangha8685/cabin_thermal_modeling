@@ -22,17 +22,15 @@ MATLAB `idNeuralStateSpace` 기반 차량 실내 온도 동특성 모델링 및 
 | 평균 Free-Run RMSE | 0.827 °C |
 | 최소 / 최대 RMSE | 0.669 °C / 1.019 °C |
 
-<img width="998" height="205" alt="image" src="https://github.com/user-attachments/assets/ea502309-4b81-4073-bd62-0aab1fde9c5b" />
-<img width="1004" height="204" alt="image" src="https://github.com/user-attachments/assets/023687dd-4d5e-4b12-9787-a812633042b0" />
-<img width="1004" height="226" alt="image" src="https://github.com/user-attachments/assets/5f6d9db4-2d05-4baa-8d27-4da56ad896c4" />
-
 ---
 
 ### 2. 폐루프 NMPC 추종 결과 (`Val #8`)
 
 학습 데이터 평균 외기 온도와 가장 가까운 **`Val #8` (`Outdoor: -9.0 °C`, 실제 온도 범위 `-9.0 ~ 26.2 °C`)** 시퀀스에서 4구간 복합 목표 궤적(급속 난방 `19.0 °C` → 에코 하향 `15.5 °C` → 램프 승온 `15.5 → 20.5 °C` → 안정화 `17.5 °C`)을 추종했습니다.
 
-![Closed-loop NMPC Dynamic Tracking](figures/nmpc_val8_tracking.png)
+<img width="998" height="205" alt="image" src="https://github.com/user-attachments/assets/ea502309-4b81-4073-bd62-0aab1fde9c5b" />
+<img width="1004" height="204" alt="image" src="https://github.com/user-attachments/assets/023687dd-4d5e-4b12-9787-a812633042b0" />
+<img width="1004" height="226" alt="image" src="https://github.com/user-attachments/assets/5f6d9db4-2d05-4baa-8d27-4da56ad896c4" />
 
 | 평가 항목 | 결과 |
 | :--- | :--- |
