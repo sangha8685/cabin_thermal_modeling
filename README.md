@@ -13,7 +13,7 @@ MATLAB `idNeuralStateSpace` 기반 차량 실내 온도 동특성 모델링 및 
 #### 검증 세트(18개) Free-Run 예측 오차
 ![Validation RMSE](figures/val_rmse.png)
 
-#### 섭씨(°C) 기준 자유 주행(Free-Run) 비교 예시
+#### 섭씨(°C) 기준 Free-Run 비교 예시
 ![Rollout Compare](figures/val_rollout_degC.png)
 
 | 평가 항목 | 결과 |
