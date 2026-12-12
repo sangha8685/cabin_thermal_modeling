@@ -19,6 +19,7 @@ MATLAB `idNeuralStateSpace` 기반 차량 실내 온도 동특성 모델링 및 
 | 검증 시퀀스 수 | 18개 (원본 9개 × offset 증강 2배) |
 | 평균 Free-Run RMSE | <!-- 학습 후 예: 0.XX °C 로 기입 --> |
 | 최소 / 최대 RMSE | <!-- 학습 후 예: 0.XX °C / 0.XX °C 로 기입 --> |
+<img width="998" height="205" alt="image" src="https://github.com/user-attachments/assets/d843dee5-b6b6-4863-a561-d08ffcd1d058" />
 
 ---
 
