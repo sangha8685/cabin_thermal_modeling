@@ -53,7 +53,6 @@ cabin-thermal-nss-mpc/
 * **필수 툴박스:**
   * System Identification Toolbox (`idNeuralStateSpace`, `nlssest`, `iddata`, `compare`)
   * Deep Learning Toolbox (`dlnetwork`, `layerGraph`, `swishLayer`)
-* **선택 툴박스:**
   * Model Predictive Control Toolbox
   * Control System Toolbox
 ---
