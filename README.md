@@ -65,7 +65,7 @@ flowchart LR
     U["input (4)<br/>Comp, PTC, Speed, Outdoor_Norm"]
     CAT["concat (5)<br/>[x(k) ; u(k)]"]
 
-    subgraph MLP["Residual MLP (총 17,409 params)"]
+    subgraph MLP["Residual MLP"]
         FC1["fc1 (128) · 768 params"]
         SW1["swish1"]
         FC2["fc2 (128) · 16,512 params"]
