@@ -97,7 +97,7 @@ flowchart LR
 2. **비선형 이산화 (Forward Euler, $T_s = 10\,\text{s}$):** $x_{k+1} = x_k + T_s \cdot f(x_k, u_k)$
 3. **Residual NSS (적용 대리 모델):**
 
-$$x_{k+1} = x_k + s \cdot \tanh\!\big(f_\theta(x_k, u_k)\big), \qquad y_k = x_k$$
+$$x_{k+1} = x_k + s \cdot \tanh\big(f_\theta(x_k, u_k)\big), \qquad y_k = x_k$$
 
 ### 2. 핵심 설계 요소
 
