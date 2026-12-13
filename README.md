@@ -26,7 +26,7 @@ MATLAB `idNeuralStateSpace` 기반 차량 실내 온도 동특성 모델링 및 
 
 ### 2. 폐루프 NMPC 추종 결과 (`Val #8`)
 
-학습 데이터 평균 외기 온도와 가장 가까운 **`Val #8` (`Outdoor: -9.0 °C`, 실제 온도 범위 `-9.0 ~ 26.2 °C`)** 시퀀스에서 4구간 복합 목표 궤적(급속 난방 `19.0 °C` → 에코 하향 `15.5 °C` → 램프 승온 `15.5 → 20.5 °C` → 안정화 `17.5 °C`)을 추종했습니다.
+학습 데이터 평균 외기 온도와 가장 가까운 **`Val #8` (`Outdoor: -9.0 °C`)** 시퀀스에서 4구간 복합 목표 궤적(급속 난방 `19.0 °C` → 에코 하향 `15.5 °C` → 램프 승온 `15.5 → 20.5 °C` → 안정화 `17.5 °C`)을 추종했습니다.
 
 <img width="998" height="205" alt="image" src="https://github.com/user-attachments/assets/ea502309-4b81-4073-bd62-0aab1fde9c5b" />
 <img width="1004" height="204" alt="image" src="https://github.com/user-attachments/assets/023687dd-4d5e-4b12-9787-a812633042b0" />
