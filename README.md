@@ -6,8 +6,8 @@ MATLAB `idNeuralStateSpace` 기반 차량 실내 온도 동특성 모델링 및 
 
 
 ## 사용 프로그램
-- Simcenter Amesim
-- Matlab / Simulink
+- Simcenter Amesim (1D 히트펌프 모델링 및 캘리브레이션, 데이터 추출)
+- Matlab / Simulink (데이터 전처리, 대리 모델 학습, Closed-loop MPC 검증)
 
 
 > **참고:** 원본 시뮬레이션 데이터(`.csv`) 및 학습된 모델 파일(`.mat`)은 제외되었으며, 코드와 검증 결과 그래프만 포함합니다.
