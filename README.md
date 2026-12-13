@@ -2,9 +2,12 @@
 
 MATLAB `idNeuralStateSpace` 기반 차량 실내 온도 동특성 모델링 및 **폐루프 비선형 모델 예측 제어(NMPC)** 검증 프로젝트입니다.
 
+## 프로젝트 소개
+
+
 ## 사용 프로그램
-Simcenter Amesim
-Matlab / Simulink
+- Simcenter Amesim
+- Matlab / Simulink
 
 
 > **참고:** 원본 시뮬레이션 데이터(`.csv`) 및 학습된 모델 파일(`.mat`)은 제외되었으며, 코드와 검증 결과 그래프만 포함합니다.
