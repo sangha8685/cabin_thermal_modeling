@@ -57,7 +57,7 @@ Amesim 기반 EV 히트펌프 모델링 및 비선형 모델 예측 제어(NMPC)
 ---
 ## 모델 및 제어 아키텍처
 
-### 1. 잔차 신경 상태 공간 모델 (`Residual idNeuralStateSpace`)
+### 잔차 신경 상태 공간 모델 (`Residual idNeuralStateSpace`)
 
 ```mermaid
 flowchart LR
@@ -86,37 +86,6 @@ flowchart LR
     SAT --> ADD
     X -->|"Residual Skip"| ADD
     ADD --> XNEXT
-```
-
-### 2. 전체 파이프라인 및 폐루프 NMPC 연결 구조
-
-```mermaid
-flowchart LR
-    subgraph PIPE["모델 생성 및 경량화"]
-        S1["s01_preprocess.m<br/>5 s → 10 s (offset ×2) · Z-score 정규화"]
-        S2["s02_train_nss.m<br/>Residual NSS · Adam · WindowSize = 100"]
-        S3["s03_run_mpc.m (가중치 추출)<br/>double 행렬 → fastStateFcn(x, u)"]
-
-        S1 --> S2 --> S3
-    end
-
-    subgraph LOOP["폐루프 NMPC 제어 루프 (Ts = 10 s)"]
-        REF["목표 궤적 T_ref (°C)<br/>Z-score 변환"]
-        MD["측정 외란 MD<br/>Speed, Outdoor_Norm"]
-        MPC["nlmpc 최적화기<br/>Np = 15 (150 s), Nc = 3<br/>Comp [0.1~1.0], PTC [0.0~1.0]<br/>Rate: ±0.15 / step"]
-        PLANT["가상 플랜트<br/>x(k+1) = fastStateFcn(x(k), u(k))"]
-        OUT["실내 온도 T_cabin (°C)<br/>역정규화 출력"]
-
-        REF -->|"y_ref_preview"| MPC
-        MD -->|"md_preview"| MPC
-        MPC -->|"mv_opt (Comp, PTC)"| PLANT
-        MD -->|"MD(k)"| PLANT
-        PLANT -->|"x(k+1) 피드백"| MPC
-        PLANT --> OUT
-    end
-
-    S3 -->|"Model.StateFcn"| MPC
-    S3 -.->|"동일 모델로 상태 갱신"| PLANT
 ```
 
 ---
