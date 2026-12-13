@@ -37,9 +37,9 @@ Amesim 기반 EV 히트펌프 모델링 및 비선형 모델 예측 제어(NMPC)
 
 ---
 
-### 2. 폐루프 NMPC 추종 결과 (`Val #8`)
+### 2. Closed-loop MPC 추종 (`Val #8`)
 
-학습 데이터 평균 외기 온도와 가장 가까운 **`Val #8` (`Outdoor: -9.0 °C`)** 시퀀스에서 4구간 복합 목표 궤적(급속 난방 `19.0 °C` → 에코 하향 `15.5 °C` → 램프 승온 `15.5 → 20.5 °C` → 안정화 `17.5 °C`)을 추종했습니다.
+**`Val #8` (`Outdoor: -9.0 °C`)** 시퀀스에서 4구간 복합 목표 궤적(급속 난방 `19.0 °C` → 에코 하향 `15.5 °C` → 램프 승온 `15.5 → 20.5 °C` → 안정화 `17.5 °C`)을 추종했습니다.
 
 <img width="998" height="205" alt="image" src="https://github.com/user-attachments/assets/ea502309-4b81-4073-bd62-0aab1fde9c5b" />
 <img width="1004" height="204" alt="image" src="https://github.com/user-attachments/assets/023687dd-4d5e-4b12-9787-a812633042b0" />
@@ -61,14 +61,9 @@ Amesim 기반 EV 히트펌프 모델링 및 비선형 모델 예측 제어(NMPC)
 ```text
 cabin-thermal-nss-mpc/
 ├── src/
-│   ├── s01_preprocess.m      # CSV 로드, 10초 다운샘플링·증강, Z-score 정규화
-│   ├── s02_train_nss.m       # NSS 모델 학습, Free-run 검증, 그래프·모델 저장
-│   └── s03_run_mpc.m         # fastStateFcn 기반 폐루프 NMPC 시뮬레이션 및 시각화
-├── figures/
-│   ├── val_rmse.png          # 검증 세트별 RMSE 막대그래프
-│   ├── val_rollout_degC.png  # 실제 vs 예측 실내 온도 비교 그래프
-│   └── nmpc_val8_tracking.png# 폐루프 NMPC 동적 궤적 추종 결과 그래프
-├── data/                     # (.gitignore 제외) raw/*.csv, processed/*.mat
-├── models/                   # (.gitignore 제외) 학습 완료 .mat 파일
-├── .gitignore
+│   ├── s01_preprocess.m 
+│   ├── s02_train_nss.m   
+│   └── s03_run_mpc.m   
+├── data/                    
+├── models/                   
 └── README.md
