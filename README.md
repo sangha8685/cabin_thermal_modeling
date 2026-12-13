@@ -5,10 +5,21 @@ MATLAB `idNeuralStateSpace` 기반 차량 실내 온도 동특성 모델링 및 
 ## 프로젝트 소개
 외기(Outdoor Air) 조건에 따른 압축기 파라미터 변화를 고려한 모델링과 MPC 제어를 위한 대리 모델 개발 프로젝트입니다. R1234yf 냉매를 사용한 히트펌프 시스템 대리 모델 구축했고, Performance comparison of a direct heat pump..., S Kwon..., Energy 논문과 캘리브레이션 했습니다.
 
-## 사용 프로그램
-- Simcenter Amesim (1D 히트펌프 모델링 및 캘리브레이션, 데이터 추출)
-- Matlab / Simulink (데이터 전처리, 대리 모델 학습, Closed-loop MPC 검증)
+## 
 
+## 프로젝트 기간
+- 2025.12.30(화) ~ 2026.04.03(금)
+- 히트펌프 세미나
+- Simcenter Amesim 교육
+- 1D 히트펌프 모델 구축 및 캘리브레이션
+- 캐빈 룸, PTC 히터 모델 구축
+- 데이터 추출
+- 데이터 전처리 및 학습
+- Closed-loop MPC 수행
+
+## 사용 프로그램
+- Simcenter Amesim v2404 (1D 히트펌프 모델링 및 캘리브레이션, 데이터 추출)
+- Matlab R2026b (데이터 전처리, 대리 모델 학습, Closed-loop MPC 검증)
 
 > **참고:** 원본 시뮬레이션 데이터(`.csv`) 및 학습된 모델 파일(`.mat`)은 제외되었으며, 코드와 검증 결과 그래프만 포함합니다.
 
