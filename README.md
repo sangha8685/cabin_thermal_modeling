@@ -87,84 +87,24 @@ flowchart LR
     X -->|"Residual Skip"| ADD
     ADD --> XNEXT
 ```
-## 수식 모델링 및 상태공간 변환 과정
+## 대리 모델 구축 및 수식 변환
 
-### 1. 출발점: 고전 선형 상태공간 모델
+고전 선형 상태공간 모델은 외기·차속 비선형성과 히트펌프 COP 변동을 담기 어려워, 물리 시뮬레이션 데이터를 학습하는 **잔차 신경 상태공간(Residual NSS)** 대리 모델로 변환했습니다.
 
-제어공학에서 가장 기본이 되는 연속 시간 선형 시불변(LTI) 상태공간 모델은 다음과 같습니다.
+### 1. 상태공간 모델 변환 과정
 
-$$\dot{x}(t) = A x(t) + B u(t), \qquad y(t) = C x(t) + D u(t)$$
-
-그러나 차량 실내 온도 시스템은 **외기 온도에 따른 히트펌프 효율(COP) 변화, 차속에 따른 대류 열손실 결합, 구동기 포화** 등 비선형성이 강해, 고정 행렬 $(A, B)$ 하나로는 넓은 운전 영역을 정확히 표현하기 어렵습니다.
-
----
-
-### 2. 비선형 일반화 및 이산화 (Forward Euler 근사)
-
-선형 행렬 항을 비선형 함수 $f(\cdot)$로 일반화하면 연속 시간 비선형 상태공간 모델이 됩니다.
-
-$$\dot{x}(t) = f\big(x(t),\, u(t)\big), \qquad y(t) = h\big(x(t),\, u(t)\big)$$
-
-이를 디지털 제어 주기 $T_s = 10\,\text{s}$로 이산화(Forward Euler 근사)하면, 다음 스텝 상태는 **현재 상태에 10초 동안의 변화량($\Delta x_k$)을 더하는 형태**가 됩니다.
-
-$$x_{k+1} = x_k + T_s \cdot f(x_k, u_k)$$
-
----
-
-### 3. 본 프로젝트의 적용 모델: 잔차 신경 상태공간 (Residual NSS)
-
-미지의 비선형 열역학 항 $T_s \cdot f(x_k, u_k)$을 신경망으로 직접 대체하되, 물리적 안정성과 수치 미분 특성을 확보하기 위해 **출력 포화(`tanh` + `sat_scale`)와 잔차 스킵 연결**을 결합한 구조로 변환했습니다 (`s02_train_nss.m`).
+1. **고전 선형 상태공간:** $\dot{x} = Ax + Bu,\;\; y = Cx + Du$
+2. **비선형 이산화 (Forward Euler, $T_s = 10\,\text{s}$):** $x_{k+1} = x_k + T_s \cdot f(x_k, u_k)$
+3. **Residual NSS (적용 대리 모델):**
 
 $$x_{k+1} = x_k + s \cdot \tanh\!\big(f_\theta(x_k, u_k)\big), \qquad y_k = x_k$$
 
-#### 상태·입력 벡터 및 정규화 (`s01_preprocess.m`)
+### 2. 핵심 설계 요소
 
-단일 존 실내 온도를 상태로 두고, 제어 입력과 외란을 4차원 입력 벡터로 묶었습니다. 이때 온도 단위의 스케일 차이를 맞추고 데이터 누수를 막기 위해 **학습 데이터(`base_train`)의 평균($\mu$)·표준편차($\sigma$)만 사용**해 Z-score 정규화를 적용했습니다.
-
-$$x_k = \frac{T_{\mathrm{cab},k} - \mu_x}{\sigma_x} \in \mathbb{R}^1, \qquad u_k = \begin{bmatrix} \mathrm{Comp}_k \\ \mathrm{PTC}_k \\ \mathrm{Speed}_k \\ \dfrac{T_{\mathrm{out},k} - \mu_{\mathrm{out}}}{\sigma_{\mathrm{out}}} \end{bmatrix} \in \mathbb{R}^4$$
-
-#### 잔차 신경망 $f_\theta$ 및 활성화 함수 (`s02_train_nss.m`)
-
-상태와 입력을 결합한 벡터 $z_k = [x_k;\, u_k] \in \mathbb{R}^5$를 입력받아 2층 MLP(은닉층 각 128노드, 총 학습 파라미터 17,409개)를 통과시킵니다.
-
-$$f_\theta(x_k, u_k) = W_{\mathrm{out}}\,\phi\!\Big(W_2\,\phi\!\big(W_1 z_k + b_1\big) + b_2\Big) + b_{\mathrm{out}}$$
-
-- **Swish 활성화 함수** $\phi(h) = \dfrac{h}{1 + e^{-h}}$: ReLU와 달리 전 구간이 매끄럽게 미분 가능해, 이후 기울기 기반 NMPC 최적화의 수렴 안정성에 유리합니다.
-- **변화율 포화 계수 $s$ (`sat_scale`)**: $\tanh(\cdot) \in (-1, 1)$ 출력에 상수 배율을 곱해 1스텝(10초) 최대 변화량을 $(-s, s)$ 안으로 물리적으로 제한했습니다.
-
-$$s = \frac{\left\lceil 1.1 \cdot \max_{\text{train}}|\Delta x_k| \cdot 100 \right\rceil}{100}$$
-
-#### 단계별 변환 요약
-
-| 단계 | 수식 형태 | 본 프로젝트에서의 변경 이유 |
-| :--- | :--- | :--- |
-| 고전 선형 SS | $\dot{x} = Ax + Bu$ | 외기·차속 비선형성과 COP 변동을 표현하기 어려움 |
-| 직접 신경망 예측 | $x_{k+1} = F_\theta(x_k, u_k)$ | 현재 온도 유지(항등 사상)까지 학습해야 하며 외삽 시 발산 위험 |
-| **Residual NSS (적용)** | $x_{k+1} = x_k + s \cdot \tanh(f_\theta(x_k, u_k))$ | Forward Euler 적분기 구조 내장, 변화율 물리 포화, `Swish`로 미분 가능성 확보 |
-
-> **학습 손실 구성:** 1스텝 오차가 아닌 **`WindowSize = 100` (1,000초) 다중 스텝 자유 주행(Rollout) 오차**와 L2 가중치 감쇠(`Lambda = 1e-5`)를 함께 최소화해, 장기 폐루프 예측 시 누적 오차(Drift)가 커지는 것을 억제했습니다.
-
----
-
-### 4. 폐루프 NMPC 정식화 (`s03_run_mpc.m`)
-
-학습된 입력 $u_k$를 조작 변수($u_{\mathrm{MV},k}$)와 측정 외란($d_k$)으로 분리하여 예측 제어기에 연결했습니다.
-
-$$u_{\mathrm{MV},k} = \begin{bmatrix} \mathrm{Comp}_k \\ \mathrm{PTC}_k \end{bmatrix}, \qquad d_k = \begin{bmatrix} \mathrm{Speed}_k \\ T_{\mathrm{out,norm},k} \end{bmatrix}$$
-
-예측 지평 $N_p = 15$ ($150\,\text{s}$), 제어 지평 $N_c = 3$ ($30\,\text{s}$) 동안 다음 이차 비용 함수를 최소화하는 최적 제어 시퀀스를 매 스텝 산출합니다.
-
-$$\min_{\{u_{\mathrm{MV},k+j}\}}\; \sum_{j=1}^{N_p} w_y^2 \big(y_{k+j} - r_{k+j}\big)^2 + \sum_{j=0}^{N_p-1} \sum_{i=1}^{2} \Big(w_{u,i}^2\, u_{i,k+j}^2 + w_{\Delta u,i}^2\, \Delta u_{i,k+j}^2\Big)$$
-
-$$\text{s.t.}\quad \begin{aligned}
-x_{k+j+1} &= f_{\mathrm{fast}}(x_{k+j}, u_{\mathrm{MV},k+j}, d_{k+j}), & y_{k+j} &= x_{k+j} \\
-0.1 &\le \mathrm{Comp}_{k+j} \le 1.0, & 0.0 &\le \mathrm{PTC}_{k+j} \le 1.0 \\
--0.15 &\le \Delta \mathrm{Comp}_{k+j},\; \Delta \mathrm{PTC}_{k+j} \le 0.15 & (\Delta u_{k+j} &= 0,\;\; j \ge N_c)
-\end{aligned}$$
-
-- **목표값 정규화:** 섭씨 기준 목표 온도 $T_{\mathrm{ref}}$는 $r = (T_{\mathrm{ref}} - \mu_x)/\sigma_x$로 변환해 입력합니다.
-- **가중치 의도:** $w_y = 12.0$, $w_u = [0.2,\; 1.5]$, $w_{\Delta u} = [0.15,\; 0.15]$로 설정해, 고효율 히트펌프(`Comp`)를 우선 사용하고 `PTC`는 부족한 열량만 보충하도록 유도했습니다.
-- **연산 최적화:** $f_{\mathrm{fast}}$(`fastStateFcn`)는 위 $x_{k+1}$ 수식과 수학적으로 동일하되, 학습된 가중치를 `double` 행렬로 직접 추출해 `dlnetwork` 추론 오버헤드를 제거한 함수입니다.
+- **입출력 및 정규화 (`s01_preprocess.m`):** $x_k = T_{\mathrm{cab,norm}} \in \mathbb{R}^1$, $\;u_k = [\mathrm{Comp},\; \mathrm{PTC},\; \mathrm{Speed},\; T_{\mathrm{out,norm}}]^T \in \mathbb{R}^4$. 데이터 누수 방지를 위해 **학습 세트(`base_train`) 통계치만 사용**해 온도 변수에 Z-score 정규화를 적용하고, 5 s 데이터를 offset ×2 증강으로 10 s 간격 변환했습니다.
+- **잔차 스킵 연결 (`s02_train_nss.m`):** $f_\theta$는 2층 MLP(`128-128`, 총 17,409 params)입니다. 다음 온도를 통째로 예측하지 않고 `+ x_k` 스킵 연결로 10초 변화량($\Delta x_k$)만 학습해 적분기 구조를 유지했습니다.
+- **변화율 포화 및 미분 가능성:** $\tanh$ 출력에 학습 최대 변화량의 1.1배 상한 $s = \lceil 1.1 \cdot \max_{\text{train}}|\Delta x_k| \cdot 100 \rceil / 100$ (`sat_scale`)을 곱해 비물리적 발산을 차단하고, **Swish**($\phi(h) = \frac{h}{1 + e^{-h}}$)로 전 구간 미분 가능성을 확보했습니다.
+- **장기 자유 주행 학습:** 1스텝 오차가 아닌 `WindowSize = 100` ($1{,}000\,\text{s}$) 다중 스텝 Rollout 오차와 L2 정규화(`Lambda = 1e-5`)를 함께 줄여(`adam`), 장기 예측 시 누적 오차(Drift)를 억제했습니다.
 ---
 ## 폴더 구조
 
