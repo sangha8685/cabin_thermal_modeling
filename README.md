@@ -1,6 +1,6 @@
 # Cabin-Thermal-NSS-MPC
 
-MATLAB `idNeuralStateSpace` 기반 차량 실내 온도 동특성 모델링 및 비선형 모델 예측 제어(NMPC)를 위한 대리 모델 개발 프로젝트입니다.
+Amesim 기반 EV 히트펌프 모델링 및 비선형 모델 예측 제어(NMPC)를 위한 MATLAB `idNeuralStateSpace` 기반 대리 모델 개발 프로젝트입니다.
 
 ## 프로젝트 소개
 외기(Outdoor Air) 조건에 따른 압축기 파라미터 변화를 고려한 히트펌프 시스템 모델링과 MPC 제어를 위한 대리 모델 개발 프로젝트입니다. R1234yf 냉매를 사용한 히트펌프 모델을 구축했고, Performance comparison of a direct heat pump..., S Kwon..., Energy 논문과 캘리브레이션 했습니다.
