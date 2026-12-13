@@ -55,7 +55,71 @@ Amesim 기반 EV 히트펌프 모델링 및 비선형 모델 예측 제어(NMPC)
 * **제어 전략 구현 확인:** 고효율의 히트펌프 시스템(`Comp`)이 `1.0`으로 우선 구동되고, `PTC`는 `0.0 ~ 0.65` 범위에서 부족한 열량만 보충하며 급락 구간(`450 s`, `1350 s`)에서 선제적으로 꺼집니다.
 * **일시적 오버슈트 (`320 s`, `1220 s`):** PTC 히터 가동에 의한 온도 오버슈트 현상으로 보완이 필요합니다.
 ---
+## 모델 및 제어 아키텍처
 
+### 1. 잔차 신경 상태 공간 모델 (`Residual idNeuralStateSpace`)
+
+```mermaid
+flowchart TB
+    X["state (1)<br/>x(k) : State_Norm"]
+    U["input (4)<br/>Comp, PTC, Speed, Outdoor_Norm"]
+    CAT["concat (5)<br/>[x(k) ; u(k)]"]
+
+    subgraph MLP["Residual MLP (총 17,409 params)"]
+        FC1["fc1 (128) · 768 params"]
+        SW1["swish1"]
+        FC2["fc2 (128) · 16,512 params"]
+        SW2["swish2"]
+        FCO["fc_out (1) · 129 params"]
+        TANH["tanh_out [-1, 1]"]
+        SAT["sat (scalingLayer)<br/>Scale = sat_scale"]
+
+        FC1 --> SW1 --> FC2 --> SW2 --> FCO --> TANH --> SAT
+    end
+
+    ADD(("addition<br/>(+)"))
+    XNEXT["x(k+1) : State_Norm"]
+
+    X --> CAT
+    U --> CAT
+    CAT --> FC1
+    SAT --> ADD
+    X -->|"Residual Skip"| ADD
+    ADD --> XNEXT
+```
+
+### 2. 전체 파이프라인 및 폐루프 NMPC 연결 구조
+
+```mermaid
+flowchart TB
+    subgraph PIPE["모델 생성 및 경량화"]
+        S1["s01_preprocess.m<br/>5 s → 10 s (offset ×2) · Z-score 정규화"]
+        S2["s02_train_nss.m<br/>Residual NSS · Adam · WindowSize = 100"]
+        S3["s03_run_mpc.m (가중치 추출)<br/>double 행렬 → fastStateFcn(x, u)"]
+
+        S1 --> S2 --> S3
+    end
+
+    subgraph LOOP["폐루프 NMPC 제어 루프 (Ts = 10 s)"]
+        REF["목표 궤적 T_ref (°C)<br/>Z-score 변환"]
+        MD["측정 외란 MD<br/>Speed, Outdoor_Norm"]
+        MPC["nlmpc 최적화기<br/>Np = 15 (150 s), Nc = 3<br/>Comp [0.1~1.0], PTC [0.0~1.0]<br/>Rate: ±0.15 / step"]
+        PLANT["가상 플랜트<br/>x(k+1) = fastStateFcn(x(k), u(k))"]
+        OUT["실내 온도 T_cabin (°C)<br/>역정규화 출력"]
+
+        REF -->|"y_ref_preview"| MPC
+        MD -->|"md_preview"| MPC
+        MPC -->|"mv_opt (Comp, PTC)"| PLANT
+        MD -->|"MD(k)"| PLANT
+        PLANT -->|"x(k+1) 피드백"| MPC
+        PLANT --> OUT
+    end
+
+    S3 -->|"Model.StateFcn"| MPC
+    S3 -.->|"동일 모델로 상태 갱신"| PLANT
+```
+
+---
 ## 폴더 구조
 
 ```text
