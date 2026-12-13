@@ -60,7 +60,7 @@ Amesim 기반 EV 히트펌프 모델링 및 비선형 모델 예측 제어(NMPC)
 ### 1. 잔차 신경 상태 공간 모델 (`Residual idNeuralStateSpace`)
 
 ```mermaid
-flowchart LB
+flowchart LR
     X["state (1)<br/>x(k) : State_Norm"]
     U["input (4)<br/>Comp, PTC, Speed, Outdoor_Norm"]
     CAT["concat (5)<br/>[x(k) ; u(k)]"]
@@ -91,7 +91,7 @@ flowchart LB
 ### 2. 전체 파이프라인 및 폐루프 NMPC 연결 구조
 
 ```mermaid
-flowchart LB
+flowchart LR
     subgraph PIPE["모델 생성 및 경량화"]
         S1["s01_preprocess.m<br/>5 s → 10 s (offset ×2) · Z-score 정규화"]
         S2["s02_train_nss.m<br/>Residual NSS · Adam · WindowSize = 100"]
