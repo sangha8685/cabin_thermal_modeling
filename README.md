@@ -13,7 +13,7 @@ Amesim 기반 EV 히트펌프 모델링 및 비선형 모델 예측 제어(NMPC)
 
 ## 사용 프로그램
 - Simcenter Amesim v2404 (1D 히트펌프 모델링 및 캘리브레이션, 학습 데이터 생성)
-- MATLAB R2026b (데이터 전처리, 모델 학습, Closed-loop MPC 검증)
+- MATLAB R2026b (데이터 전처리, 모델 학습)
 
 ---
 
