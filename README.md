@@ -1,4 +1,4 @@
-# Cabin-Thermal-NSS-MPC
+# Cabin-Thermal-Modeling: 1-RC vs, ResNSS vs. Grey-Box
 
 Amesim 기반 EV 히트펌프 모델링 및 비선형 모델 예측 제어(NMPC)를 위한 MATLAB `idNeuralStateSpace` 기반 대리 모델 개발 프로젝트입니다.
 
