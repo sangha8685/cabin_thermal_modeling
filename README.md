@@ -69,8 +69,8 @@ $$x_{k+1} = \underbrace{(W_{\mathrm{phys}} z_k + b_{\mathrm{phys}})}_{\text{1-RC
 ![Free-Run Trajectory Comparison](figures/Fig1_FreeRun_Trajectory.png)
 
 * **장기 동적 궤적 추종 및 오차 억제 (`Fig 1`):**
-  * **Pure 1-RC**는 차체 축열 효과와 차속 대류 손실의 부재로 인해 급가열 구간에서 큰 오버슈트를 보이고 정상상태 편향이 지속됩니다.
-  * **Pure ResNSS**는 전반적인 추세는 따라가나 외란이 급변하는 변곡점에서 과소예측(Under-prediction) 오차가 발생합니다.
+  * **1-RC**는 차체 축열 효과와 차속 대류 손실의 부재로 인해 급가열 구간에서 큰 오버슈트를 보이고 정상상태 편향이 지속됩니다.
+  * **ResNSS**는 전반적인 추세는 따라가나 외란이 급변하는 변곡점에서 과소예측(Under-prediction) 오차가 발생합니다.
   * **Grey-Box**는 10,000초 연속 Free-Run 환경에서도 누적 오차(Drift) 없이 실제 온도를 정밀하게 추종하며, 대부분의 시간 구간에서 예측 오차를 **$\pm 1\,^\circ\mathrm{C}$ 이내**로 유지합니다.
 
 ![Unseen Validation RMSE Summary](figures/Fig2_Validation_RMSE.png)
