@@ -45,7 +45,7 @@ $$x_{k+1} = \underbrace{(W_{\mathrm{phys}} z_k + b_{\mathrm{phys}})}_{\text{1-RC
 
 ### 모델 아키텍처 요약
 
-| 구분 | Pure 1-RC (White-Box) | Pure ResNSS (Black-Box) | Grey-Box (Hybrid) |
+| 구분 | 1-RC (White-Box) | ResNSS (Black-Box) | Grey-Box (Hybrid) |
 | :--- | :--- | :--- | :--- |
 | **상태 전이 수식** | $T_k + \Delta T_{\mathrm{phys}}$ | $x_k + f_{\mathrm{MLP}}(x_k, u_k)$ | $x_{\mathrm{phys}}(x_k, u_k) + f_{\mathrm{res}}(x_k, u_k)$ |
 | **핵심 원리** | 집중용량법 기반 1-노드 열회로 | 데이터 기반 상태 변화량 근사 | 1-RC 물리 백본 + 미모델링 잔차 학습 |
@@ -59,7 +59,7 @@ $$x_{k+1} = \underbrace{(W_{\mathrm{phys}} z_k + b_{\mathrm{phys}})}_{\text{1-RC
 ### 1. 정량적 예측 성능 비교 (Open-Loop Free-Run RMSE)
 단기 1-스텝 오차가 아닌 모델의 장기 안정성을 평가하기 위해, 초기 상태 이후 센서 보정 없이 10,000초(1,000 steps) 연속으로 자율 예측하는 **Free-Run 시뮬레이션**을 수행했습니다. 학습에 전혀 사용되지 않은 미학습 테스트 시퀀스(`Val #2–#18`, 총 17개 케이스)에서의 평균 RMSE는 다음과 같습니다.
 
-| 평가 항목 | Pure 1-RC (Physics) | Pure ResNSS (Black-Box) | **Grey-Box (1-RC + MLP)** | 개선율 (vs. 1-RC / ResNSS) |
+| 평가 항목 | 1-RC (Physics) | ResNSS (Black-Box) | **Grey-Box (1-RC + MLP)** | 개선율 (vs. 1-RC / ResNSS) |
 | :--- | :---: | :---: | :---: | :---: |
 | **대표 시퀀스 (`Val #2`) RMSE** | $2.10\,^\circ\mathrm{C}$ | $1.37\,^\circ\mathrm{C}$ | **$0.92\,^\circ\mathrm{C}$** | **-56.2% / -32.8%** |
 | **전체 미학습 세트 (`N=17`) 평균 RMSE** | $2.74\,^\circ\mathrm{C}$ | $1.39\,^\circ\mathrm{C}$ | **$0.92\,^\circ\mathrm{C}$** | **-66.4% / -33.8%** |
