@@ -1,4 +1,4 @@
-# Cabin-Thermal-Modeling: 1-RC vs. ResNSS vs. Grey-Box
+# Cabin Thermal Modeling: 1-RC vs. ResNSS vs. Grey-Box
 
 학부 인턴십 기간 중 수행한 전기차(EV) 열관리 시스템 모델링 프로젝트입니다. Simcenter Amesim으로 구축한 히트펌프 플랜트 모델을 바탕으로, 모델 예측 제어(MPC)에 활용할 수 있는 MATLAB idNeuralStateSpace 기반 대리 모델(Surrogate Model)을 개발했습니다.
 
