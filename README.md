@@ -77,15 +77,3 @@ $$x_{k+1} = \underbrace{(W_{\mathrm{phys}} z_k + b_{\mathrm{phys}})}_{\text{1-RC
 
 * **미학습 주행·외기 조건에서의 일반화 성능 (`Fig 2`):**
   * 외기 온도와 차속 프로파일이 서로 다른 17개의 미학습 시퀀스 전반에서 **Grey-Box 모델이 가장 낮은 평균 RMSE($0.92\,^\circ\mathrm{C}$)와 가장 좁은 편차**를 기록했습니다. 이는 물리 법칙을 신경망 구조의 귀납 편향(Inductive Bias)으로 결합하는 방식이 데이터 기반 단독 모델의 과적합을 효과적으로 억제함을 보여줍니다.
-
-## 폴더 구조
-
-```text
-cabin-thermal-nss-mpc/
-├── src/
-│   ├── s01_preprocess.m 
-│   ├── s02_train_nss.m   
-│   └── s03_run_mpc.m   
-├── data/                    
-├── models/                   
-└── README.md
