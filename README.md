@@ -35,7 +35,7 @@ $$x_{k+1} = x_k + f_{\mathrm{MLP}}(x_k, u_k; \theta)$$
 
 * **특징 및 한계:** 비선형 대류 및 구동기 특성을 데이터로부터 유연하게 포착하지만, 지배 방정식이 내장되어 있지 않아 장시간 Free-Run 예측이나 학습 분포 외 구간에서 미세 편향이 누적될 수 있습니다.
 
-### 3. Grey-Box Model (Physics-Informed Residual Hybrid)
+### 3. Hybrid Model (Physics-Informed Residual MLP / Grey-Box )
 **1-RC 물리 모델의 구조적 안정성**과 **신경망의 비선형 표현력**을 결합한 하이브리드 상태공간 모델입니다. 1-RC 선형 백본이 전체 열전달의 1차 지배 거동을 먼저 예측하고, 잔차 MLP($f_{\mathrm{res}}$)는 **1-RC 모델이 설명하지 못한 미모델링 동역학(Unmodeled Dynamics)만을 보정**하도록 설계했습니다.
 
 $$x_{k+1} = \underbrace{(W_{\mathrm{phys}} z_k + b_{\mathrm{phys}})}_{\text{1-RC Linear Backbone}} + \underbrace{f_{\mathrm{res}}(z_k; \theta)}_{\text{Residual MLP}}, \quad z_k = \begin{bmatrix} x_k \\ u_k \end{bmatrix}$$
