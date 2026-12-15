@@ -15,8 +15,6 @@ Amesim 기반 EV 히트펌프 모델링 및 비선형 모델 예측 제어(NMPC)
 - Simcenter Amesim v2404 (1D 히트펌프 모델링 및 캘리브레이션, 학습 데이터 생성)
 - MATLAB R2026b (데이터 전처리, 모델 학습)
 
----
-
 ## 🧠 모델링 방법론 (Modeling Methodology)
 
 본 프로젝트는 차량 실내 열관리 시스템(Cabin Thermal Management)의 동적 거동을 정밀하게 예측하기 위해 **물리 기반 모델(White-Box)**, **순수 신경망 모델(Black-Box)**, 그리고 두 접근법을 결합한 **하이브리드 모델(Grey-Box)**을 순차적으로 설계하고 비교했습니다.
