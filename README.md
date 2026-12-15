@@ -17,93 +17,69 @@ Amesim 기반 EV 히트펌프 모델링 및 비선형 모델 예측 제어(NMPC)
 
 ---
 
-## 주요 결과
+## 🧠 모델링 방법론 (Modeling Methodology)
 
-### 1. 오픈 루프 검증 (Free-Run Rollout)
+본 프로젝트는 차량 실내 열관리 시스템(Cabin Thermal Management)의 동적 거동을 정밀하게 예측하기 위해 **물리 기반 모델(White-Box)**, **순수 신경망 모델(Black-Box)**, 그리고 두 접근법을 결합한 **하이브리드 모델(Grey-Box)**을 순차적으로 설계하고 비교했습니다.
 
-#### 검증 세트(18개) Free-Run 예측 오차
-![Validation RMSE](figures/val_rmse.png)
+* **상태 변수 ($x_k$):** Z-score 정규화된 차량 실내 온도 ($T_{\mathrm{cab}}$)
+* **입력 및 외란 벡터 ($u_k$):** $u_k = [\mathrm{Comp}_k,\, \mathrm{PTC}_k,\, \mathrm{Speed}_k,\, T_{\mathrm{out},k}]^T$ (컴프레서, PTC 히터, 차속, 외기 온도, 샘플링 주기 $\Delta t = 10\text{ s}$)
 
-#### 섭씨(°C) 기준 Free-Run 비교 예시
-![Rollout Compare](figures/val_rollout_degC.png)
+### 1. Pure 1-RC Model (Physics-Based / White-Box)
+열역학 제1법칙(에너지 보존 법칙)과 **집중용량법(Lumped Capacitance Method)**에 기반한 선형 물리 모델입니다. 차량 실내 공간 전체를 단일 열용량($C_{\mathrm{cab}}$) 노드로 가정하며, 직접 측정이 어려운 $C_{\mathrm{cab}}$과 등가 열저항($R_{\mathrm{eq}}$)은 집중 파라미터($\alpha, \beta_1, \beta_2$)로 재매개변수화하여 학습 데이터로부터 최소제곱법(Least Squares)으로 식별했습니다.
 
-| 평가 항목 | 결과 |
-| :--- | :--- |
-| 검증 시퀀스 수 | 18개 (원본 9개 × offset 증강 2배) |
-| 평균 Free-Run RMSE | 0.827 °C |
-| 최소 / 최대 RMSE | 0.669 °C / 1.019 °C |
+$$T_{k+1} = T_k + \alpha(T_{\mathrm{out},k} - T_k) + \beta_1 \mathrm{Comp}_k + \beta_2 \mathrm{PTC}_k$$
+
+* **특징 및 한계:** 열평형 복원력 항($\alpha(T_{\mathrm{out},k} - T_k)$)이 명시되어 있어 미학습 외삽 구간에서도 발산하지 않는 물리적 안정성을 보장합니다. 그러나 차체·내장재의 다중 열관성(2-RC 이상 축열 효과), 차속에 따른 강제 대류 열전달 계수 변화, 구동기 비선형 효율을 반영하지 못해 구조적 편향(Model Mismatch)이 발생합니다.
+
+### 2. Pure ResNSS Model (Residual Neural State-Space / Black-Box)
+물리 방정식 없이 데이터만으로 시스템 동역학을 학습하는 비선형 상태공간 신경망 모델입니다. 다음 상태 $x_{k+1}$를 직접 예측할 때 발생하는 장기 누적 오차(Drift)를 줄이기 위해 한 스텝의 상태 변화량($\Delta x$)만 근사하는 잔차 전이 구조를 적용했습니다.
+
+$$x_{k+1} = x_k + f_{\mathrm{MLP}}(x_k, u_k; \theta)$$
+
+* **특징 및 한계:** 비선형 대류 및 구동기 특성을 데이터로부터 유연하게 포착하지만, 지배 방정식이 내장되어 있지 않아 장시간 Free-Run 예측이나 학습 분포 외 구간에서 미세 편향이 누적될 수 있습니다.
+
+### 3. Grey-Box Model (Physics-Informed Residual Hybrid)
+**1-RC 물리 모델의 구조적 안정성**과 **신경망의 비선형 표현력**을 결합한 하이브리드 상태공간 모델입니다. 1-RC 선형 백본이 전체 열전달의 1차 지배 거동을 먼저 예측하고, 잔차 MLP($f_{\mathrm{res}}$)는 **1-RC 모델이 설명하지 못한 미모델링 동역학(Unmodeled Dynamics)만을 보정**하도록 설계했습니다.
+
+$$x_{k+1} = \underbrace{(W_{\mathrm{phys}} z_k + b_{\mathrm{phys}})}_{\text{1-RC Linear Backbone}} + \underbrace{f_{\mathrm{res}}(z_k; \theta)}_{\text{Residual MLP}}, \quad z_k = \begin{bmatrix} x_k \\ u_k \end{bmatrix}$$
+
+* **설계 이점:** 신경망이 전체 온도 변화량 대신 이미 1차 물리 예측이 끝난 뒤 남는 **영점 중심화된(Zero-centered) 잔차 오차**만 학습하므로 학습 난이도와 과적합이 크게 줄어들며, 물리 백본이 기본 열평형 거동을 지지해 높은 일반화 성능을 확보합니다.
+
+### 모델 아키텍처 요약
+
+| 구분 | Pure 1-RC (White-Box) | Pure ResNSS (Black-Box) | Grey-Box (Hybrid) |
+| :--- | :--- | :--- | :--- |
+| **상태 전이 수식** | $T_k + \Delta T_{\mathrm{phys}}$ | $x_k + f_{\mathrm{MLP}}(x_k, u_k)$ | $x_{\mathrm{phys}}(x_k, u_k) + f_{\mathrm{res}}(x_k, u_k)$ |
+| **핵심 원리** | 집중용량법 기반 1-노드 열회로 | 데이터 기반 상태 변화량 근사 | 1-RC 물리 백본 + 미모델링 잔차 학습 |
+| **포착 가능 물리** | 1차 열평형, 선형 구동기 이득 | 비선형 대류·효율·열관성 (암묵적) | 1차 열평형(명시적) + 고차 비선형성(잔차) |
+| **외삽 안정성** | 매우 높음 | 낮음 (장기 드리프트 위험) | 높음 (물리 백본이 기본 거동 지지) |
 
 ---
 
-### 2. Closed-loop MPC 추종 (`Val #8`)
+## 📊 주요 결과 (Key Results)
 
-**`Val #8` (`Outdoor: -9.0 °C`)** 시퀀스에서 4구간 복합 목표 궤적(급속 난방 `19.0 °C` → 에코 하향 `15.5 °C` → 램프 승온 `15.5 → 20.5 °C` → 안정화 `17.5 °C`)을 추종했습니다.
+### 1. 정량적 예측 성능 비교 (Open-Loop Free-Run RMSE)
+단기 1-스텝 오차가 아닌 모델의 장기 안정성을 평가하기 위해, 초기 상태 이후 센서 보정 없이 10,000초(1,000 steps) 연속으로 자율 예측하는 **Free-Run 시뮬레이션**을 수행했습니다. 학습에 전혀 사용되지 않은 미학습 테스트 시퀀스(`Val #2–#18`, 총 17개 케이스)에서의 평균 RMSE는 다음과 같습니다.
 
-<img width="998" height="205" alt="image" src="https://github.com/user-attachments/assets/ea502309-4b81-4073-bd62-0aab1fde9c5b" />
-<img width="1004" height="204" alt="image" src="https://github.com/user-attachments/assets/023687dd-4d5e-4b12-9787-a812633042b0" />
-<img width="1004" height="226" alt="image" src="https://github.com/user-attachments/assets/5f6d9db4-2d05-4baa-8d27-4da56ad896c4" />
+| 평가 항목 | Pure 1-RC (Physics) | Pure ResNSS (Black-Box) | **Grey-Box (1-RC + MLP)** | 개선율 (vs. 1-RC / ResNSS) |
+| :--- | :---: | :---: | :---: | :---: |
+| **대표 시퀀스 (`Val #2`) RMSE** | $2.10\,^\circ\mathrm{C}$ | $1.37\,^\circ\mathrm{C}$ | **$0.92\,^\circ\mathrm{C}$** | **-56.2% / -32.8%** |
+| **전체 미학습 세트 (`N=17`) 평균 RMSE** | $2.74\,^\circ\mathrm{C}$ | $1.39\,^\circ\mathrm{C}$ | **$0.92\,^\circ\mathrm{C}$** | **-66.4% / -33.8%** |
 
-| 평가 항목 | 결과 |
-| :--- | :--- |
-| 검증 시퀀스 | `Val #8` (`Outdoor: -9.0 °C`) |
-| 동적 궤적 추종 RMSE (`150 ~ 1800 s`) | `___ °C` *(콘솔 출력값 기입)* |
-| 평균 1스텝 연산 시간 | `~22.9 ms` (`Ts = 10 s` 대비 실시간성 확보) |
-| 가중치 추출 정합성 오차 | `7.05e-09` ~ `2.72e-08` (`predict` 대비) |
+### 2. 주요 분석 및 인사이트
 
-* **제어 전략 구현 확인:** 고효율의 히트펌프 시스템(`Comp`)이 `1.0`으로 우선 구동되고, `PTC`는 `0.0 ~ 0.65` 범위에서 부족한 열량만 보충하며 급락 구간(`450 s`, `1350 s`)에서 선제적으로 꺼집니다.
-* **일시적 오버슈트 (`320 s`, `1220 s`):** PTC 히터 가동에 의한 온도 오버슈트 현상으로 보완이 필요합니다.
----
-## 모델 및 제어 아키텍처
+![Free-Run Trajectory Comparison](figures/Fig1_FreeRun_Trajectory.png)
 
-### 잔차 신경 상태 공간 모델 (`Residual NeuralStateSpace`)
+* **장기 동적 궤적 추종 및 오차 억제 (`Fig 1`):**
+  * **Pure 1-RC**는 차체 축열 효과와 차속 대류 손실의 부재로 인해 급가열 구간에서 큰 오버슈트를 보이고 정상상태 편향이 지속됩니다.
+  * **Pure ResNSS**는 전반적인 추세는 따라가나 외란이 급변하는 변곡점에서 과소예측(Under-prediction) 오차가 발생합니다.
+  * **Grey-Box**는 10,000초 연속 Free-Run 환경에서도 누적 오차(Drift) 없이 실제 온도를 정밀하게 추종하며, 대부분의 시간 구간에서 예측 오차를 **$\pm 1\,^\circ\mathrm{C}$ 이내**로 유지합니다.
 
-```mermaid
-flowchart LR
-    X["state (1)<br/>x(k) : State_Norm"]
-    U["input (4)<br/>Comp, PTC, Speed, Outdoor_Norm"]
-    CAT["concat (5)<br/>[x(k) ; u(k)]"]
+![Unseen Validation RMSE Summary](figures/Fig2_Validation_RMSE.png)
 
-    subgraph MLP["Residual MLP"]
-        FC1["fc1 (128) · 768 params"]
-        SW1["swish1"]
-        FC2["fc2 (128) · 16,512 params"]
-        SW2["swish2"]
-        FCO["fc_out (1) · 129 params"]
-        TANH["tanh_out [-1, 1]"]
-        SAT["sat (scalingLayer)<br/>Scale = sat_scale"]
+* **미학습 주행·외기 조건에서의 일반화 성능 (`Fig 2`):**
+  * 외기 온도와 차속 프로파일이 서로 다른 17개의 미학습 시퀀스 전반에서 **Grey-Box 모델이 가장 낮은 평균 RMSE($0.92\,^\circ\mathrm{C}$)와 가장 좁은 편차**를 기록했습니다. 이는 물리 법칙을 신경망 구조의 귀납 편향(Inductive Bias)으로 결합하는 방식이 데이터 기반 단독 모델의 과적합을 효과적으로 억제함을 보여줍니다.
 
-        FC1 --> SW1 --> FC2 --> SW2 --> FCO --> TANH --> SAT
-    end
-
-    ADD(("addition<br/>(+)"))
-    XNEXT["x(k+1) : State_Norm"]
-
-    X --> CAT
-    U --> CAT
-    CAT --> FC1
-    SAT --> ADD
-    X -->|"Residual Skip"| ADD
-    ADD --> XNEXT
-```
-## 대리 모델 구축 및 수식 변환
-
-고전 선형 상태공간 모델은 외기·차속 비선형성과 히트펌프 COP 변동을 담기 어려워, 물리 시뮬레이션 데이터를 학습하는 **잔차 신경 상태공간(Residual NSS)** 대리 모델로 변환했습니다.
-
-### 1. 상태공간 모델 변환 과정
-
-1. **고전 선형 상태공간:** $\dot{x} = Ax + Bu,\;\; y = Cx + Du$
-2. **비선형 이산화 (Forward Euler, $T_s = 10\,\text{s}$):** $x_{k+1} = x_k + T_s \cdot f(x_k, u_k)$
-3. **Residual NSS (적용 대리 모델):**
-
-$$x_{k+1} = x_k + s \cdot \tanh\big(f_\theta(x_k, u_k)\big), \qquad y_k = x_k$$
-
-### 2. 핵심 설계 요소
-
-- **입출력 및 정규화 (`s01_preprocess.m`):** $x_k = T_{\mathrm{cab,norm}} \in \mathbb{R}^1$, $\;u_k = [\mathrm{Comp},\; \mathrm{PTC},\; \mathrm{Speed},\; T_{\mathrm{out,norm}}]^T \in \mathbb{R}^4$. 데이터 누수 방지를 위해 **학습 세트(`base_train`) 통계치만 사용**해 온도 변수에 Z-score 정규화를 적용하고, 5 s 데이터를 offset ×2 증강으로 10 s 간격 변환했습니다.
-- **잔차 스킵 연결 (`s02_train_nss.m`):** $f_\theta$는 2층 MLP(`128-128`, 총 17,409 params)입니다. 다음 온도를 통째로 예측하지 않고 `+ x_k` 스킵 연결로 10초 변화량($\Delta x_k$)만 학습해 적분기 구조를 유지했습니다.
-- **변화율 포화 및 미분 가능성:** $\tanh$ 출력에 학습 최대 변화량의 1.1배 상한 $s = \lceil 1.1 \cdot \max_{\text{train}}|\Delta x_k| \cdot 100 \rceil / 100$ (`sat_scale`)을 곱해 비물리적 발산을 차단하고, **Swish**($\phi(h) = \frac{h}{1 + e^{-h}}$)로 전 구간 미분 가능성을 확보했습니다.
-- **장기 자유 주행 학습:** 1스텝 오차가 아닌 `WindowSize = 100` ($1{,}000\,\text{s}$) 다중 스텝 Rollout 오차와 L2 정규화(`Lambda = 1e-5`)를 함께 줄여(`adam`), 장기 예측 시 누적 오차(Drift)를 억제했습니다.
----
 ## 폴더 구조
 
 ```text
