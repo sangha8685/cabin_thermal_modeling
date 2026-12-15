@@ -24,14 +24,14 @@ Amesim 기반 EV 히트펌프 모델링 및 비선형 모델 예측 제어(NMPC)
 * **상태 변수 ($x_k$):** Z-score 정규화된 차량 실내 온도 ($T_{\mathrm{cab}}$)
 * **입력 및 외란 벡터 ($u_k$):** $u_k = [\mathrm{Comp}_k,\, \mathrm{PTC}_k,\, \mathrm{Speed}_k,\, T_{\mathrm{out},k}]^T$ (컴프레서, PTC 히터, 차속, 외기 온도, 샘플링 주기 $\Delta t = 10\text{ s}$)
 
-### 1. Pure 1-RC Model (Physics-Based / White-Box)
+### 1. 1-RC Model (Physics-Based / White-Box)
 열역학 제1법칙(에너지 보존 법칙)과 **집중용량법(Lumped Capacitance Method)**에 기반한 선형 물리 모델입니다. 차량 실내 공간 전체를 단일 열용량($C_{\mathrm{cab}}$) 노드로 가정하며, 직접 측정이 어려운 $C_{\mathrm{cab}}$과 등가 열저항($R_{\mathrm{eq}}$)은 집중 파라미터($\alpha, \beta_1, \beta_2$)로 재매개변수화하여 학습 데이터로부터 최소제곱법(Least Squares)으로 식별했습니다.
 
 $$T_{k+1} = T_k + \alpha(T_{\mathrm{out},k} - T_k) + \beta_1 \mathrm{Comp}_k + \beta_2 \mathrm{PTC}_k$$
 
 * **특징 및 한계:** 열평형 복원력 항($\alpha(T_{\mathrm{out},k} - T_k)$)이 명시되어 있어 미학습 외삽 구간에서도 발산하지 않는 물리적 안정성을 보장합니다. 그러나 차체·내장재의 다중 열관성(2-RC 이상 축열 효과), 차속에 따른 강제 대류 열전달 계수 변화, 구동기 비선형 효율을 반영하지 못해 구조적 편향(Model Mismatch)이 발생합니다.
 
-### 2. Pure ResNSS Model (Residual Neural State-Space / Black-Box)
+### 2. ResNSS Model (Residual Neural State-Space / Black-Box)
 물리 방정식 없이 데이터만으로 시스템 동역학을 학습하는 비선형 상태공간 신경망 모델입니다. 다음 상태 $x_{k+1}$를 직접 예측할 때 발생하는 장기 누적 오차(Drift)를 줄이기 위해 한 스텝의 상태 변화량($\Delta x$)만 근사하는 잔차 전이 구조를 적용했습니다.
 
 $$x_{k+1} = x_k + f_{\mathrm{MLP}}(x_k, u_k; \theta)$$
