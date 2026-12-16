@@ -57,7 +57,7 @@ $$x_{k+1} = \underbrace{(W_{\mathrm{phys}} z_k + b_{\mathrm{phys}})}_{\text{1-RC
 ## 📊 주요 결과 (Key Results)
 
 ### 1. 정량적 예측 성능 비교 (Open-Loop Free-Run RMSE)
-단기 1-스텝 오차가 아닌 모델의 장기 안정성을 평가하기 위해, 초기 상태 이후 센서 보정 없이 10,000초(1,000 steps) 연속으로 자율 예측하는 **Free-Run 시뮬레이션**을 수행했습니다. 학습에 전혀 사용되지 않은 미학습 테스트 시퀀스(`Val #2–#18`, 총 17개 케이스)에서의 평균 RMSE는 다음과 같습니다.
+1 step 오차가 아닌 모델의 장기 안정성을 평가하기 위해, 초기 상태 이후 센서 보정 없이 10,000초(1,000 steps) 연속으로 자율 예측하는 **Free-Run 시뮬레이션**을 수행했습니다. 학습에 전혀 사용되지 않은 미학습 테스트 시퀀스(`Val #2–#18`, 총 17개 케이스)에서의 평균 RMSE는 다음과 같습니다.
 
 | 평가 항목 | 1-RC (Physics) | ResNSS (Black-Box) | **Grey-Box (1-RC + MLP)** | 개선율 (vs. 1-RC / ResNSS) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -66,14 +66,14 @@ $$x_{k+1} = \underbrace{(W_{\mathrm{phys}} z_k + b_{\mathrm{phys}})}_{\text{1-RC
 
 ### 2. 주요 분석 및 인사이트
 
-![Free-Run Trajectory Comparison](figures/Fig1_FreeRun_Trajectory.png)
+<img width="2934" height="1690" alt="Fig1_FreeRun_Trajectory" src="https://github.com/user-attachments/assets/39e6388c-a06d-4031-bbfe-946e0f5327a0" />
 
 * **장기 동적 궤적 추종 및 오차 억제 (`Fig 1`):**
   * **1-RC**는 차체 축열 효과와 차속 대류 손실의 부재로 인해 급가열 구간에서 큰 오버슈트를 보이고 정상상태 편향이 지속됩니다.
   * **ResNSS**는 전반적인 추세는 따라가나 외란이 급변하는 변곡점에서 과소예측(Under-prediction) 오차가 발생합니다.
   * **Grey-Box**는 10,000초 연속 Free-Run 환경에서도 누적 오차(Drift) 없이 실제 온도를 정밀하게 추종하며, 대부분의 시간 구간에서 예측 오차를 **$\pm 1\,^\circ\mathrm{C}$ 이내**로 유지합니다.
 
-![Unseen Validation RMSE Summary](figures/Fig2_Validation_RMSE.png)
+<img width="1646" height="1353" alt="Fig2_Validation_RMSE" src="https://github.com/user-attachments/assets/cf1a9392-155c-4af1-b368-d21df82e168c" />
 
 * **미학습 주행·외기 조건에서의 일반화 성능 (`Fig 2`):**
   * 외기 온도와 차속 프로파일이 서로 다른 17개의 미학습 시퀀스 전반에서 **Grey-Box 모델이 가장 낮은 평균 RMSE($0.92\,^\circ\mathrm{C}$)와 가장 좁은 편차**를 기록했습니다. 이는 물리 법칙을 신경망 구조의 귀납 편향(Inductive Bias)으로 결합하는 방식이 데이터 기반 단독 모델의 과적합을 효과적으로 억제함을 보여줍니다.
