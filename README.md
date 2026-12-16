@@ -27,16 +27,16 @@
 
 $$T_{k+1} = T_k + \alpha(T_{\mathrm{out},k} - T_k) + \beta_1 \mathrm{Comp}_k + \beta_2 \mathrm{PTC}_k$$
 
-* **특징 및 한계:** 열평형 복원력 항$$\alpha(T_{\mathrm{out},k} - T_k)$$이 명시되어 있어 미학습 외삽 구간에서도 발산하지 않는 물리적 안정성을 보장합니다. 그러나 차체의 다중 열관성(2-RC 이상 축열 효과), 차속에 따른 강제 대류 열전달 계수 변화, 구동기 비선형 효율을 반영하지 못하는 한계가 있습니다.
+* **특징 및 한계:** 열평형 복원력 항$$\alpha(T_{\mathrm{out},k} - T_k)$$이 명시되어 있어 미학습 외삽 구간에서도 발산하지 않는 물리적 안정성을 보장합니다. 그러나 차체의 다중 열관성(2-RC 이상), 차속에 따른 강제 대류 열전달 계수 변화 등을 반영하지 못하는 한계가 있습니다.
 
 ### 2. ResNSS Model (Residual Neural State-Space / Black-Box)
 물리 방정식 없이 데이터만으로 시스템 동역학을 학습하는 비선형 상태공간 신경망 모델입니다. 다음 상태 $x_{k+1}$를 직접 예측할 때 발생하는 장기 누적 오차(Drift)를 줄이기 위해 한 스텝의 상태 변화량($\Delta x$)만 근사하는 잔차 전이 구조를 적용했습니다.
 
 $$x_{k+1} = x_k + f_{\mathrm{MLP}}(x_k, u_k; \theta)$$
 
-* **특징 및 한계:** 비선형 대류 및 구동기 특성을 데이터로부터 유연하게 포착하지만, 지배 방정식이 내장되어 있지 않아 장시간 Free-Run 예측이나 학습 분포 외 구간에서 미세 편향이 누적될 수 있습니다.
+* **특징 및 한계:** 지배 방정식이 내장되어 있지 않아 장시간 Free-Run 예측에서 오차가 누적될 수 있고, 학습 분포 외 구간에서 온도가 발산할 수 있습니다.
 
-### 3. Hybrid Model (Physics-Informed Residual MLP / Grey-Box )
+### 3. Grey-Box Model (Physics-Informed Residual MLP)
 **1-RC 물리 모델의 구조적 안정성**과 **신경망의 비선형 표현력**을 결합한 하이브리드 상태공간 모델입니다. 1-RC 선형 백본이 전체 열전달의 1차 지배 거동을 먼저 예측하고, 잔차 MLP($f_{\mathrm{res}}$)는 **1-RC 모델이 설명하지 못한 미모델링 동역학(Unmodeled Dynamics)만을 보정**하도록 설계했습니다.
 
 $$x_{k+1} = \underbrace{(W_{\mathrm{phys}} z_k + b_{\mathrm{phys}})}_{\text{1-RC Linear Backbone}} + \underbrace{f_{\mathrm{res}}(z_k; \theta)}_{\text{Residual MLP}}, \quad z_k = \begin{bmatrix} x_k \\ u_k \end{bmatrix}$$
