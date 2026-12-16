@@ -23,7 +23,7 @@
 * **샘플링 주기 ($\Delta t$):** $\Delta t = 10\text{ s}$
 
 ### 1. 1-RC Model (Physics-Based / White-Box)
-열역학 제1법칙(에너지 보존 법칙)과 **집중용량법(Lumped Capacitance Method)**에 기반한 선형 물리 모델입니다. 차량 실내 공간 전체를 단일 열용량($C_{\mathrm{cab}}$) 노드로 가정하며, 직접 측정이 어려운 $C_{\mathrm{cab}}$과 등가 열저항($R_{\mathrm{eq}}$)은 집중 파라미터($\alpha, \beta_1, \beta_2$)로 재매개변수화하여 학습 데이터로부터 최소제곱법(Least Squares)으로 식별했습니다.
+열역학 제1법칙(에너지 보존 법칙)과 **Lumped Capacitance Method**에 기반한 선형 물리 모델입니다. 차량 실내 공간 전체를 단일 열용량($C_{\mathrm{cab}}$) 노드로 가정하며, 직접 측정이 어려운 $C_{\mathrm{cab}}$과 등가 열저항($R_{\mathrm{eq}}$)dmf 학습 데이터로부터 Least Squares Method로 도출했습니다.
 
 $$T_{k+1} = T_k + \alpha(T_{\mathrm{out},k} - T_k) + \beta_1 \mathrm{Comp}_k + \beta_2 \mathrm{PTC}_k$$
 
