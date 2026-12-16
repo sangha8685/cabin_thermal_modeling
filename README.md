@@ -20,7 +20,7 @@
 
 * **상태 변수 ($x_k$):** Z-score 정규화된 차량 실내 온도 ($T_{\mathrm{cab}}$)
 * **입력 및 외란 벡터 ($u_k$):** $`u_k = [\mathrm{Comp}_k,\, \mathrm{PTC}_k,\, \mathrm{Speed}_k,\, T_{\mathrm{out},k}]^T`$ (컴프레서, PTC 히터, 차속, 외기 온도)
-* **샘플링 주기 (\Delta t):** $\Delta t = 10\text{ s}$
+* **샘플링 주기 ($\Delta t$):** $\Delta t = 10\text{ s}$
 
 ### 1. 1-RC Model (Physics-Based / White-Box)
 열역학 제1법칙(에너지 보존 법칙)과 **집중용량법(Lumped Capacitance Method)**에 기반한 선형 물리 모델입니다. 차량 실내 공간 전체를 단일 열용량($C_{\mathrm{cab}}$) 노드로 가정하며, 직접 측정이 어려운 $C_{\mathrm{cab}}$과 등가 열저항($R_{\mathrm{eq}}$)은 집중 파라미터($\alpha, \beta_1, \beta_2$)로 재매개변수화하여 학습 데이터로부터 최소제곱법(Least Squares)으로 식별했습니다.
