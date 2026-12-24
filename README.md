@@ -62,7 +62,7 @@ $$x_{k+1} = \underbrace{(W_{\mathrm{phys}} z_k + b_{\mathrm{phys}})}_{\text{1-RC
 | 평가 항목 | 1-RC (Physics) | ResNSS (Black-Box) | **Grey-Box (1-RC + MLP)** | 개선율 (vs. 1-RC / ResNSS) |
 | :--- | :---: | :---: | :---: | :---: |
 | **대표 시퀀스 (`Val #2`) RMSE** | $2.10\^\circ\mathrm{C}$ | $1.37\^\circ\mathrm{C}$ | **$0.92\^\circ\mathrm{C}$** | **-56.2% / -32.8%** |
-| **전체 미학습 세트 (`N=17`) 평균 RMSE** | $2.74\,^\circ\mathrm{C}$ | $1.39\,^\circ\mathrm{C}$ | **$0.92\,^\circ\mathrm{C}$** | **-66.4% / -33.8%** |
+| **전체 미학습 세트 (`N=17`) 평균 RMSE** | $2.74\^\circ\mathrm{C}$ | $1.39\^\circ\mathrm{C}$ | **$0.92\^\circ\mathrm{C}$** | **-66.4% / -33.8%** |
 
 ### 2. 주요 분석 및 인사이트
 
