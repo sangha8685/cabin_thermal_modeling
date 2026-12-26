@@ -16,7 +16,7 @@
 
 ## 🧠 모델링 방법론 (Modeling Methodology)
 
-본 프로젝트는 차량 실내 열관리 시스템(Cabin Thermal Management)의 동적 거동을 정밀하게 예측하기 위해 물리 기반 모델(White-Box)과 순수 신경망 모델(Black-Box), 두 접근법을 결합한 하이브리드 모델(Grey-Box)을 순차적으로 설계하고 비교했습니다.
+본 프로젝트는 차량 실내 열관리 시스템의 동적 거동을 정밀하게 예측하기 위해 물리 기반 모델(White-Box)과 순수 신경망 모델(Black-Box), 두 접근법을 결합한 하이브리드 모델(Grey-Box)을 순차적으로 설계하고 비교했습니다.
 
 * **상태 변수 ($x_k$):** 차량 실내 온도 ($T_{\mathrm{cab}}$)
 * **입력 및 외란 벡터 ($u_k$):** $`u_k = [\mathrm{Comp}_k,\, \mathrm{PTC}_k,\, \mathrm{Speed}_k,\, T_{\mathrm{out},k}]^T`$ (컴프레서, PTC 히터, 차속, 외기 온도)
@@ -37,7 +37,7 @@ $$x_{k+1} = x_k + f_{\mathrm{MLP}}(x_k, u_k; \theta)$$
 * **특징 및 한계:** 지배 방정식이 내장되어 있지 않아 장시간 Free-Run 예측에서 오차가 누적될 수 있고, 학습 분포 외 구간에서 온도가 발산할 수 있습니다.
 
 ### 3. Grey-Box Model (Physics-Aware Residual MLP)
-**1-RC 물리 모델의 구조적 안정성**과 **신경망의 비선형 표현력**을 결합한 하이브리드 상태공간 모델입니다. 1-RC 선형 모델이 전체 열전달의 거동을 먼저 예측하고, 잔차 MLP($f_{\mathrm{res}}$)는 **1-RC 모델이 설명하지 못한 미모델링 동역학(Unmodeled Dynamics)만을 보정**하도록 설계했습니다.
+**1-RC 물리 모델의 구조적 안정성**과 **신경망의 비선형 표현력**을 결합한 하이브리드 상태공간 모델입니다. 1-RC 선형 모델이 전체 열전달의 거동을 먼저 예측하고, 잔차 MLP($f_{\mathrm{res}}$)는 **1-RC 모델이 설명하지 못한 Unmodeled Dynamics만을 보정**하도록 설계했습니다.
 
 $$x_{k+1} = \underbrace{(W_{\mathrm{phys}} z_k + b_{\mathrm{phys}})}_{\text{1-RC Linear Backbone}} + \underbrace{f_{\mathrm{res}}(z_k; \theta)}_{\text{Residual MLP}}, \quad z_k = \begin{bmatrix} x_k \\ u_k \end{bmatrix}$$
 
