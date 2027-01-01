@@ -40,7 +40,7 @@ $$T_{k+1} = T_k + f_{\mathrm{MLP}}(T_k, u_k, d_k)$$
 ### 3. Grey-Box Model (Physics-Aware Residual MLP)
 **1-RC 물리 모델의 구조적 안정성**과 **신경망의 비선형 표현력**을 결합한 하이브리드 상태공간 모델입니다. 1-RC 선형 모델이 전체 열전달의 거동을 먼저 예측하고, 잔차 MLP($f_{\mathrm{res}}$)는 **1-RC 모델이 설명하지 못한 Unmodeled Dynamics만을 보정**하도록 설계했습니다.
 
-$$T_{k+1} = f_{\mathrm{1-RC}}(T_k, u_k, d_k) + \underbrace{f_{\mathrm{res}}(T_k, u_k, d_k)}_{\text{Residual MLP}}
+$$T_{k+1} = \underbrace{f_{\mathrm{1-RC}}(T_k, u_k, d_k)} + \underbrace{f_{\mathrm{res}}(T_k, u_k, d_k)}_{\text{Residual MLP}}$$
 
 * **설계 이점:** 신경망이 전체 온도 변화량 대신 이미 1차 물리 예측이 끝난 뒤 남는 **잔차**만 학습하므로 학습 난이도와 과적합이 줄어들며, 1-RC 모델이 기본 열평형 거동을 지지해 높은 미학습 구간에서도 성능을 확보할 수 있습니다.
 
