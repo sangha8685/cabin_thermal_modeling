@@ -20,7 +20,7 @@
 
 * **상태 변수 ($x_k$):** 차량 실내 온도 ($T_{\mathrm{cab}}$)
 * **입력 벡터 ($u_k$):** $`u_k = [\mathrm{Comp}_k,\, \mathrm{PTC}_k]^T`$ (컴프레서 RPM, PTC 히터 Duty Cycle)
-* **외란 벡터 ($u_k$):** $`d_k = [T_{\mathrm{amb},k},\, d_k]^T`$ (외기 온도, 차속)
+* **외란 벡터 ($d_k$):** $`d_k = [T_{\mathrm{amb},k},\, d_k]^T`$ (외기 온도, 차속)
 * **샘플링 주기 ($\Delta t$):** $\Delta t = 10\text{ s}$
 
 ### 1. 1-RC Model (Physics-Based / White-Box)
