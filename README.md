@@ -26,7 +26,7 @@
 ### 1. 1-RC Model (Physics-Based / White-Box)
 열역학 제1법칙(에너지 보존 법칙)과 **Lumped Capacitance Method**에 기반한 선형 물리 모델입니다. 차량 실내 공간 전체를 단일 열용량($C_{\mathrm{cab}}$) 노드로 가정하며, 직접 측정이 어려운 $C_{\mathrm{cab}}$과 등가 열저항($R_{\mathrm{eq}}$)dmf 학습 데이터로부터 Least Squares Method로 도출했습니다.
 
-$$T_{k+1} = T_k + \alpha(T_{\mathrm{out},k} - T_k) + \beta_1 \mathrm{Comp}_k + \beta_2 \mathrm{PTC}_k$$
+$$T_{k+1} = T_k + \alpha(T_{\mathrm{amb},k} - T_k) + \beta_1 \mathrm{Comp}_k + \beta_2 \mathrm{PTC}_k$$
 
 * **특징 및 한계:** 열평형 복원력 항 $$\alpha(T_{\mathrm{out},k} - T_k)$$ 이 명시되어 있어 미학습 구간에서도 발산하지 않는 물리적 안정성을 보장합니다. 그러나 차체의 다중 열관성(2-RC 이상), 차속에 따른 강제 대류 열전달 계수 변화 등을 반영하지 못하는 한계가 있습니다.
 
