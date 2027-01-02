@@ -38,7 +38,7 @@ $$T_{k+1} = T_k + f_{\mathrm{MLP}}(T_k, u_k, d_k)$$
 * **특징 및 한계:** 물리 기반의 모델이 아닌 데이터만으로 학습된 모델이므로 장시간 Free-Run 예측에서 오차가 누적될 수 있고 학습 분포 외 구간에서 온도가 발산할 수 있습니다.
 
 ### 3. Grey-Box Model (Physics-Aware Residual MLP)
-**1-RC 물리 모델의 구조적 안정성**과 **신경망의 비선형 표현력**을 결합한 하이브리드 상태공간 모델입니다. 1-RC 선형 모델이 전체 열전달의 거동을 먼저 예측하고, 잔차 MLP($f_{\mathrm{res}}$)는 **1-RC 모델이 설명하지 못한 Unmodeled Dynamics만을 보정**하도록 설계했습니다.
+1-RC 물리 모델의 구조적 안정성과 신경망의 비선형 표현력을 결합한 하이브리드 상태공간 모델입니다. 1-RC 선형 모델이 전체 열전달의 거동을 먼저 예측하고, 잔차 MLP($f_{\mathrm{res}}$)는 1-RC 모델이 설명하지 못한 Unmodeled Dynamics만을 보정하도록 설계했습니다.
 
 $$T_{k+1} = \underbrace{f_{\mathrm{1-RC}}(T_k, u_k, T_{amb,k})}_{\text{1-RC Linear Backbone}} + \underbrace{f_{\mathrm{res}}(T_k, u_k, d_k)}_{\text{Residual MLP}}$$
 
