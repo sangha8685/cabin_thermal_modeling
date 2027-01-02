@@ -48,7 +48,7 @@ $$T_{k+1} = \underbrace{f_{\mathrm{1-RC}}(T_k, u_k, T_{amb,k})}_{\text{1-RC Line
 
 | 구분 | 1-RC (White-Box) | ResNSS (Black-Box) | Grey-Box (Hybrid) |
 | :--- | :--- | :--- | :--- |
-| **상태 전이 수식** | $T_k + \Delta T_{\mathrm{phys}}$ | $T_k + f_{\mathrm{MLP}}(T_k, u_k)$ | $T_{\mathrm{phys}}(T_k, u_k) + f_{\mathrm{res}}(T_k, u_k)$ |
+| **상태 전이 수식** | $T_k + \Delta T_{\mathrm{phys}}$ | $T_k + f_{\mathrm{MLP}}(T_k, u_k)$ | $T_{\mathrm{phys}}(T_k, u_k,T_{amb,k}) + f_{\mathrm{res}}(T_k, u_k)$ |
 | **핵심 원리** | 집중용량법 기반 열회로 | 데이터 기반 상태 변화량 근사 | 1-RC 물리 백본 + 미모델링 잔차 학습 |
 | **포착 가능 물리** | 1차 열평형, 선형 구동기 이득 | 비선형 대류, 열관성 등 | 1차 열평형 + 고차 비선형성 |
 | **외삽 안정성** | 매우 높음 | 낮음 | 높음 |
